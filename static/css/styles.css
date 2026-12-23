@@ -2728,9 +2728,22 @@ body.studio-active .studio-controls-col {
     gap: 10px;
   }
   .studio-preview-col {
+    position: static;
     flex-shrink: 0;
     width: 100%;
     min-width: 0;
+    z-index: 2;
+  }
+  .studio-heading {
+    font-size: 1.14rem;
+    line-height: 1.32;
+  }
+  .studio-subheading {
+    font-size: 0.82rem;
+  }
+  .xmas-bgm-btn {
+    padding: 6px 11px;
+    font-size: 0.74rem;
   }
   .studio-preview-card {
     min-height: 0;
