@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N3D — Print &amp; Design | ร้านสินค้า 3D Print</title>
+  <link rel="icon" type="image/jpeg" href="/static/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="storefront-page">
+  <div id="announcement-bar" class="announcement-bar" hidden></div>
+
+  <header class="store-navbar">
+    <div class="store-navbar-inner">
+      <a href="/" class="brand-link">
+        <img src="/static/images/logo.jpg" alt="N3D Print & Design" class="brand-logo" />
+        <div class="brand-text">
+          <span id="nav-shop-name" class="brand-name">N3D — Print &amp; Design</span>
+        </div>
+      </a>
+
+      <nav id="category-pills" class="store-nav-categories" aria-label="หมวดหมู่สินค้า">
+        <button type="button" class="pill-btn active" data-category="ทั้งหมด">ทั้งหมด</button>
+      </nav>
+
+      <div class="nav-actions" style="flex-wrap:nowrap;">
+        <button type="button" id="open-track-btn" class="store-nav-link">
+          ดูสถานะออเดอร์
+        </button>
+        <button type="button" id="open-cart-btn" class="store-cart-btn" aria-label="ตะกร้าสินค้า">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="cart-count-badge" class="store-cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="store-canvas">
+    <div class="container store-container">
+      <div id="catalog-view">
+        <section class="store-header-strip">
+          <div>
+            <h1 class="store-headline">เลือกแบบที่ชอบ แล้วสั่งผลิตในสไตล์คุณ</h1>
+            <p id="hero-tagline" class="store-subline">
+              งานปริ้น 3 มิติคุณภาพคมชัด เลือกชมตัวอย่างสินค้าและสั่งซื้อออนไลน์ได้ทันที
+            </p>
+          </div>
+
+          <div class="store-header-right">
+            <div class="store-trust-pills">
+              <span class="trust-pill">PromptPay QR พร้อมแนบสลิป</span>
+              <span class="trust-pill">ส่งสรุปเข้า LINE OA ทันที</span>
+              <span class="trust-pill">เช็คสถานะออนไลน์ 24 ชม.</span>
+            </div>
+            <div class="search-box store-search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="search-input" type="search" placeholder="ค้นหาชื่อสินค้า, วัสดุ..." />
+            </div>
+          </div>
+        </section>
+
+        <section id="catalog">
+          <div id="product-grid" class="bento-grid"></div>
+          <div id="empty-catalog" class="panel-card" style="text-align:center; display:none;">
+            <p style="margin:0; color:var(--text-secondary);">ไม่พบสินค้าที่ตรงกับคำค้นหา</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Full-Page Product Customizer & Detail View -->
+      <section id="product-studio-view" style="display:none;"></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong id="footer-shop-name">N3D — Print &amp; Design</strong>
+        <span style="margin-left:8px; color:var(--text-muted);">สั่งซื้อสะดวก ลดปัญหาแชทตกหล่น</span>
+      </div>
+      <div id="footer-links" style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+        <a href="/admin" style="color:var(--text-muted); font-size:0.82rem;">เข้าสู่ระบบแอดมิน</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div id="product-modal-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-product-title" class="modal-title">รายละเอียดสินค้า</h2>
+        <button type="button" id="close-product-modal" class="icon-close" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" id="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div id="track-modal-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">เช็คสถานะออเดอร์</h2>
+        <button type="button" id="close-track-modal" class="icon-close" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="track-form" style="display:flex; gap:8px; margin-bottom:16px;">
+          <input id="track-query-input" class="form-control" type="text" placeholder="กรอกรหัสออเดอร์ (เช่น N3D-2612-0001) หรือเบอร์โทร" required />
+          <button type="submit" class="btn btn-primary" style="white-space:nowrap;">ค้นหา</button>
+        </form>
+        <div id="track-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart & Checkout Drawer -->
+  <div id="cart-drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true">
+    <aside class="drawer">
+      <div class="modal-header">
+        <h2 id="drawer-title" class="modal-title">ตะกร้าสินค้าของคุณ</h2>
+        <button type="button" id="close-cart-drawer" class="icon-close" aria-label="ปิด">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+      <div id="drawer-footer" class="drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- Fullscreen Lightbox for Sample Photos -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightbox-img" src="" alt="ตัวอย่างสินค้า" />
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/OrbitControls.js"></script>
+  <script src="/static/js/clicker3d.js"></script>
+  <script src="/static/js/storefront.js"></script>
+</body>
+</html>

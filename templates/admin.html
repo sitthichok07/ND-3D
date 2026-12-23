@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N3D Admin | จัดการสินค้าและออเดอร์</title>
+  <link rel="icon" type="image/jpeg" href="/static/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/admin" class="brand-link">
+        <img src="/static/images/logo.jpg" alt="N3D Print & Design" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">N3D Admin Studio</span>
+          <span class="brand-sub">ระบบจัดการสินค้า รูปตัวอย่าง และออเดอร์รวม</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <div id="admin-theme-bar" class="theme-toggle-bar" style="display:none;">
+          <button type="button" id="nav-xmas-switch" class="theme-switch xmas-switch" role="switch" aria-checked="true" aria-label="เปิดปิดธีมคริสต์มาส">
+            <span id="nav-xmas-label">🎄 คริสต์มาส</span>
+            <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+          </button>
+          <button type="button" id="nav-theme-switch" class="theme-switch" role="switch" aria-checked="true" aria-label="สลับ Dark Mode">
+            <span id="nav-theme-label">โหมดมืด</span>
+            <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+          </button>
+          <button type="button" id="save-theme-btn" class="btn btn-primary btn-sm">บันทึกเป็นค่าเริ่มต้น</button>
+        </div>
+        <a href="/" target="_blank" class="btn btn-secondary btn-sm">ดูหน้าเว็บลูกค้า ↗</a>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm" style="display:none;">ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="login-view" style="max-width:420px; margin:48px auto; display:none;">
+      <div class="panel-card" style="text-align:center;">
+        <img src="/static/images/logo.jpg" alt="N3D Logo" style="width:180px; margin:0 auto 16px; border-radius:10px;" />
+        <h1 style="margin:0 0 6px; font-size:1.35rem;">เข้าสู่ระบบแอดมิน</h1>
+        <p style="margin:0 0 18px; color:var(--text-secondary); font-size:0.9rem;">
+          จัดการสินค้า ตั้งราคา อัปโหลดรูปตัวอย่าง และดูออเดอร์
+        </p>
+        <form id="login-form">
+          <div class="form-group" style="text-align:left;">
+            <label class="form-label" for="admin-password">รหัสผ่านแอดมิน</label>
+            <input id="admin-password" class="form-control" type="password" required placeholder="กรอกรหัสผ่าน" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Workspace -->
+    <section id="admin-workspace" style="display:none;">
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="products">จัดการสินค้า &amp; รูปตัวอย่าง</button>
+        <button type="button" class="tab-btn" data-tab="orders">จัดการออเดอร์ (เว็บ + แชท)</button>
+        <button type="button" class="tab-btn" data-tab="settings">ตั้งค่าร้านค้า &amp; LINE OA</button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS -->
+      <div id="tab-products">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="admin-product-search" type="search" placeholder="ค้นหาสินค้าในร้าน..." />
+          </div>
+          <button type="button" id="add-product-btn" class="btn btn-primary">+ เพิ่มสินค้าใหม่</button>
+        </div>
+        <div id="admin-products-list"></div>
+      </div>
+
+      <!-- TAB 2: ORDERS -->
+      <div id="tab-orders" style="display:none;">
+        <div id="order-stats" class="stats-grid"></div>
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div id="order-stage-tabs" class="admin-stage-tabs">
+              <button type="button" class="admin-stage-tab active" data-order-stage="pending">
+                รอตรวจสอบสลิป <span class="admin-stage-count" data-stage-count="pending">0</span>
+              </button>
+              <button type="button" class="admin-stage-tab" data-order-stage="printing">
+                กำลังปริ้น 3D <span class="admin-stage-count" data-stage-count="printing">0</span>
+              </button>
+              <button type="button" class="admin-stage-tab" data-order-stage="shipped">
+                จัดส่งเสร็จแล้ว <span class="admin-stage-count" data-stage-count="shipped">0</span>
+              </button>
+            </div>
+            <select id="filter-order-channel" class="form-control" style="width:auto;">
+              <option value="">ทุกช่องทาง</option>
+              <option value="web">หน้าเว็บ (Web)</option>
+              <option value="line">LINE</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+            </select>
+          </div>
+          <button type="button" id="open-manual-order-btn" class="btn btn-primary">
+            + บันทึกออเดอร์จากแชท (FB / IG / LINE)
+          </button>
+        </div>
+        <div id="admin-orders-list"></div>
+      </div>
+
+      <!-- TAB 3: SETTINGS -->
+      <div id="tab-settings" style="display:none;">
+        <form id="settings-form" class="panel-card">
+          <h2 style="margin-top:0; font-size:1.15rem;">ตั้งค่าร้านค้า ช่องทางรับเงิน และ LINE OA</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="set-shop-name">ชื่อร้าน</label>
+              <input id="set-shop-name" class="form-control" type="text" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-shipping-fee">ค่าจัดส่งเริ่มต้น (บาท)</label>
+              <input id="set-shipping-fee" class="form-control" type="number" min="0" step="1" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="set-tagline">คำอธิบายหน้าแรก</label>
+              <input id="set-tagline" class="form-control" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="set-announcement">แถบประกาศด้านบนเว็บ</label>
+              <input id="set-announcement" class="form-control" type="text" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-promptpay">เบอร์พร้อมเพย์ / เลขบัตร (สำหรับสร้าง QR อัตโนมัติ)</label>
+              <input id="set-promptpay" class="form-control" type="text" placeholder="เช่น 0812345678" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-bank-name">ชื่อธนาคาร</label>
+              <input id="set-bank-name" class="form-control" type="text" placeholder="เช่น กสิกรไทย (KBank)" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-bank-no">เลขที่บัญชี</label>
+              <input id="set-bank-no" class="form-control" type="text" placeholder="123-4-56789-0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-bank-acc">ชื่อบัญชี</label>
+              <input id="set-bank-acc" class="form-control" type="text" />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">อัปโหลดรูป QR Code ร้านสำรอง (ไม่บังคับ หากกรอกพร้อมเพย์ด้านบนระบบจะสร้าง QR ให้อัตโนมัติ)</label>
+              <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <input id="set-qr-file" type="file" accept="image/*" class="form-control" style="max-width:320px;" />
+                <img id="set-qr-preview" src="" alt="" style="max-height:90px; border-radius:8px; display:none;" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-line-oa">LINE OA ID (สำหรับปุ่มส่งสรุปออเดอร์)</label>
+              <input id="set-line-oa" class="form-control" type="text" placeholder="เช่น @n3dprint" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-fb-url">ลิงก์ Facebook ร้าน</label>
+              <input id="set-fb-url" class="form-control" type="url" placeholder="https://facebook.com/..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-ig-url">ลิงก์ Instagram ร้าน</label>
+              <input id="set-ig-url" class="form-control" type="url" placeholder="https://instagram.com/..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-new-pass">เปลี่ยนรหัสผ่านแอดมินใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+              <input id="set-new-pass" class="form-control" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" />
+            </div>
+
+            <div class="form-group full" style="background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:12px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                  <strong style="font-size:0.98rem;">แจ้งเตือนออเดอร์ + รูปสลิปเข้ามือถือทันที (Telegram Bot ฟรี 100%)</strong>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">เมื่อลูกค้าสั่งซื้อบนเว็บ ระบบจะส่งรายละเอียดออเดอร์และรูปสลิปเข้าแชท Telegram ของคุณทันที</div>
+                </div>
+                <button type="button" id="test-telegram-btn" class="btn btn-secondary btn-sm">ส่งข้อความทดสอบ</button>
+              </div>
+              <div class="form-grid">
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" for="set-tg-token">Telegram Bot Token (จาก @BotFather)</label>
+                  <input id="set-tg-token" class="form-control" type="text" placeholder="เช่น 123456789:ABCdefGHI..." />
+                </div>
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label class="form-label" for="set-tg-chat">Telegram Chat ID ของคุณ (จาก @userinfobot)</label>
+                  <input id="set-tg-chat" class="form-control" type="text" placeholder="เช่น 987654321" />
+                </div>
+              </div>
+              <details style="margin-top:8px; font-size:0.82rem; color:var(--text-secondary);">
+                <summary style="cursor:pointer; color:var(--accent-cyan); font-weight:600;">วิธีตั้งค่า Telegram Bot ใน 1 นาที (ฟรี ไม่จำกัดข้อความ)</summary>
+                <ol style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
+                  <li>เปิดแอป Telegram ค้นหา <strong>@BotFather</strong> กด Start แล้วพิมพ์ <code>/newbot</code> ตั้งชื่อบอท จะได้ <strong>Bot Token</strong> มาวางในช่องด้านบน</li>
+                  <li>กดเข้าไปที่ลิงก์บอทที่เพิ่งสร้าง แล้วกดปุ่ม <strong>Start</strong> 1 ครั้ง (เพื่อให้บอททักหาคุณได้)</li>
+                  <li>ค้นหา <strong>@userinfobot</strong> กด Start จะเห็นเลข <strong>Id</strong> ของคุณ ให้นำตัวเลขนั้นมาวางในช่อง <strong>Chat ID</strong> แล้วกด <strong>ส่งข้อความทดสอบ</strong> ได้เลยครับ!</li>
+                </ol>
+              </details>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">ธีมเทศกาล (เปิด/ปิดได้ทันทีสำหรับหน้าเว็บลูกค้า)</label>
+              <div class="theme-settings-row">
+                <div>
+                  <strong id="settings-xmas-title">🎄 ธีมคริสต์มาส &amp; หิมะ (เปิดใช้งาน)</strong>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">เพิ่มหิมะตก ไฟประดับคริสต์มาส และบรรยากาศเทศกาลบนหน้าร้านค้า</div>
+                </div>
+                <button type="button" id="settings-xmas-switch" class="theme-switch xmas-switch" role="switch" aria-checked="true">
+                  <span id="settings-xmas-label">เปิดอยู่</span>
+                  <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">โทนสีเริ่มต้นของเว็บไซต์ (แสดงผลทั้งหน้าร้านและหน้าแอดมิน)</label>
+              <div class="theme-settings-row">
+                <div>
+                  <strong id="settings-theme-title">Dark Mode (โทนมืด)</strong>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">ลูกค้าทุกคนจะเห็นโทนสีนี้โดยอัตโนมัติตามที่คุณบันทึกไว้</div>
+                </div>
+                <button type="button" id="settings-theme-switch" class="theme-switch" role="switch" aria-checked="true">
+                  <span id="settings-theme-label">Dark Mode</span>
+                  <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">บันทึกการตั้งค่าทั้งหมด</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Editor Modal -->
+  <div id="product-editor-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editor-modal-title" class="modal-title">เพิ่มสินค้าใหม่</h2>
+        <button type="button" id="close-editor-modal" class="icon-close" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="product-editor-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="p-name">ชื่อสินค้า *</label>
+              <input id="p-name" class="form-control" type="text" required placeholder="เช่น ขาตั้งหูฟัง 3D" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-category">หมวดหมู่ *</label>
+              <input id="p-category" class="form-control" list="category-suggestions" required placeholder="เช่น ของตกแต่ง & ฟิกเกอร์" />
+              <datalist id="category-suggestions">
+                <option value="อุปกรณ์จัดโต๊ะคอม"></option>
+                <option value="คีย์แคป & แกดเจ็ต"></option>
+                <option value="ของตกแต่ง & ฟิกเกอร์"></option>
+                <option value="พวงกุญแจ & ของขวัญ"></option>
+                <option value="อะไหล่ & อุปกรณ์เสริม"></option>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-type">ประเภทสินค้า</label>
+              <select id="p-type" class="form-control">
+                <option value="standard">สินค้าทั่วไป (ราคาเดียวต่อชิ้น)</option>
+                <option value="clicker_letters">คิกเกอร์ตัวอักษร A-Z (คำนวณราคาตามตัวอักษร)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-price" id="p-price-label">ราคา (บาท) *</label>
+              <input id="p-price" class="form-control" type="number" min="0" step="1" required placeholder="290" />
+            </div>
+            <div id="clicker-pricing-fields" class="form-group full" style="display:none; background:var(--bg-elevated); padding:12px; border-radius:10px; border:1px solid var(--border-subtle);">
+              <div class="form-grid">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" for="p-extra-letter">ราคาตัวอักษรถัดไป (บาท/ตัว)</label>
+                  <input id="p-extra-letter" class="form-control" type="number" min="0" step="1" value="10" />
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" for="p-strap-price">ราคาเพิ่มเชือกคล้อง (บาท)</label>
+                  <input id="p-strap-price" class="form-control" type="number" min="0" step="1" value="10" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-material">วัสดุที่ใช้พิมพ์</label>
+              <input id="p-material" class="form-control" type="text" placeholder="PLA+, PETG, Resin" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-dimensions">ขนาด / สเปก</label>
+              <input id="p-dimensions" class="form-control" type="text" placeholder="เช่น สูง 20 ซม." />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="p-colors">สีที่มีให้ลูกค้าเลือก (คั่นด้วยลูกน้ำ , )</label>
+              <input id="p-colors" class="form-control" type="text" placeholder="ดำ, ขาว, ส้ม N3D, ฟ้า" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-status">สถานะสินค้า</label>
+              <select id="p-status" class="form-control">
+                <option value="ready">พร้อมส่ง</option>
+                <option value="made_to_order">สั่งผลิต (1-3 วัน)</option>
+                <option value="out_of_stock">สินค้าหมดชั่วคราว</option>
+                <option value="hidden">ซ่อนจากหน้าร้าน</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-qty">จำนวนสต็อก</label>
+              <input id="p-qty" class="form-control" type="number" min="0" step="1" value="10" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="p-desc">รายละเอียดสินค้า</label>
+              <textarea id="p-desc" class="form-control" placeholder="อธิบายจุดเด่น งานพิมพ์ ความแข็งแรง..."></textarea>
+            </div>
+          </div>
+
+          <!-- Sample Image Uploader -->
+          <div style="margin-top:8px; padding-top:16px; border-top:1px solid var(--border-subtle);">
+            <label class="form-label">รูปตัวอย่างสินค้า (เลือกได้หลายรูปพร้อมกัน)</label>
+            <label id="product-img-dropzone" class="upload-zone" for="product-img-input" style="display:block; margin-top:6px;">
+              <input id="product-img-input" type="file" accept="image/*" multiple hidden />
+              <div style="font-size:0.9rem; color:var(--text-secondary);">
+                คลิกเลือกรูปภาพ หรือลากไฟล์รูปมาวางที่นี่ (รองรับ PNG, JPG, WEBP)
+              </div>
+            </label>
+            <div id="product-images-grid" class="image-manager-grid"></div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+            <button type="button" id="cancel-editor-btn" class="btn btn-ghost">ยกเลิก</button>
+            <button type="submit" id="save-product-btn" class="btn btn-primary">บันทึกสินค้า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Chat Order Modal (FB / IG / LINE) -->
+  <div id="manual-order-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">บันทึกออเดอร์จากแชท (FB / IG / LINE)</h2>
+        <button type="button" id="close-manual-modal" class="icon-close" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="manual-order-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="mo-channel">ช่องทางที่ลูกค้าสั่ง *</label>
+              <select id="mo-channel" class="form-control">
+                <option value="line">LINE</option>
+                <option value="facebook">Facebook</option>
+                <option value="instagram">Instagram</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mo-status">สถานะเริ่มต้น</label>
+              <select id="mo-status" class="form-control">
+                <option value="printing">กำลังปริ้น 3D</option>
+                <option value="pending">รอตรวจสอบสลิป</option>
+                <option value="packed">แพ็คสินค้าแล้ว</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mo-name">ชื่อลูกค้า *</label>
+              <input id="mo-name" class="form-control" type="text" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mo-phone">เบอร์โทร</label>
+              <input id="mo-phone" class="form-control" type="text" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="mo-contact">ชื่อแชท / LINE / FB / IG</label>
+              <input id="mo-contact" class="form-control" type="text" placeholder="เช่น FB: Somchai K." />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="mo-address">ที่อยู่จัดส่ง</label>
+              <textarea id="mo-address" class="form-control"></textarea>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-subtle); padding-top:12px; margin-top:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label class="form-label" style="margin:0;">รายการสินค้า</label>
+              <button type="button" id="mo-add-row-btn" class="btn btn-secondary btn-sm">+ เพิ่มรายการ</button>
+            </div>
+            <div id="mo-items-container"></div>
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="form-group">
+              <label class="form-label" for="mo-shipping">ค่าจัดส่ง (บาท)</label>
+              <input id="mo-shipping" class="form-control" type="number" min="0" value="50" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mo-note">หมายเหตุ</label>
+              <input id="mo-note" class="form-control" type="text" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">บันทึกเข้าคิวออเดอร์</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox for Slip Inspection -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <!-- 3D Order Preview Modal -->
+  <div id="order-3d-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal admin-3d-modal">
+      <div class="modal-header">
+        <div>
+          <strong id="admin-3d-title" style="font-size:1.05rem;">ตัวอย่างโมเดล 3D ของลูกค้า</strong>
+          <div id="admin-3d-sub" style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <button type="button" id="admin-3d-close-btn" class="btn btn-ghost btn-sm">ปิด</button>
+      </div>
+      <div class="modal-body admin-3d-layout">
+        <div class="studio-preview-card" style="min-height:0;">
+          <span class="studio-preview-badge">3D Order Preview</span>
+          <div id="admin-3d-stage" class="studio-3d-canvas-wrap admin-3d-stage"></div>
+          <div class="studio-preview-tools">
+            <button type="button" id="admin-3d-explode-btn" class="studio-tool-pill">แยกชิ้นดู</button>
+            <button type="button" id="admin-3d-save-btn" class="studio-tool-pill">เซฟรูป</button>
+            <button type="button" id="admin-3d-reset-btn" class="studio-tool-pill">รีเซ็ตมุมมอง</button>
+          </div>
+        </div>
+        <div id="admin-3d-specs" class="admin-3d-specs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/OrbitControls.js"></script>
+  <script src="/static/js/clicker3d.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

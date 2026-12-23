@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local config
+.env
+
+# Runtime data & customer uploads (keep out of Git!)
+data/
+uploads/
+
+# Optional local audio files (large / copyrighted)
+static/audio/*.mp3
+static/audio/*.m4a
+static/audio/*.mp4
+static/audio/*.wav
+static/audio/*.ogg
+
+# OS / IDE
+.DS_Store
+Thumbs.db
