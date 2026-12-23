@@ -345,11 +345,14 @@
 
     const socialLinks = [];
     if (state.shop.line_oa_id) {
-      const cleanId = state.shop.line_oa_id.startsWith("@")
-        ? state.shop.line_oa_id
-        : `@${state.shop.line_oa_id}`;
+      const cleanId = state.shop.line_oa_id.trim();
+      const lineHref = cleanId.startsWith("http")
+        ? cleanId
+        : cleanId.startsWith("@")
+        ? `https://line.me/R/ti/p/${encodeURIComponent(cleanId)}`
+        : `https://line.me/ti/p/~${encodeURIComponent(cleanId)}`;
       socialLinks.push(
-        `<a href="https://line.me/R/ti/p/${encodeURIComponent(cleanId)}" target="_blank" rel="noopener" style="color:var(--accent-line);">LINE OA (${escapeHtml(cleanId)})</a>`
+        `<a href="${escapeHtml(lineHref)}" target="_blank" rel="noopener" style="color:var(--accent-line);">LINE (${escapeHtml(cleanId)})</a>`
       );
     }
     if (state.shop.facebook_url) {

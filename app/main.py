@@ -126,12 +126,7 @@ def _delete_upload_file(url: str) -> None:
 
 
 def _format_line_oa_id(raw_id: str) -> str:
-    cleaned = (raw_id or "").strip()
-    if not cleaned:
-        return ""
-    if cleaned.startswith("http://") or cleaned.startswith("https://"):
-        return cleaned
-    return cleaned if cleaned.startswith("@") else f"@{cleaned}"
+    return (raw_id or "").strip()
 
 
 def _build_order_summary_text(order: dict) -> str:
@@ -170,7 +165,9 @@ def _build_line_oa_url(line_oa_id: str, summary_text: str) -> str:
         return ""
     if formatted.startswith("http://") or formatted.startswith("https://"):
         return formatted
-    return f"https://line.me/R/oaMessage/{quote(formatted)}/?{quote(summary_text)}"
+    if formatted.startswith("@"):
+        return f"https://line.me/R/oaMessage/{quote(formatted)}/?{quote(summary_text)}"
+    return f"https://line.me/ti/p/~{quote(formatted)}"
 
 
 def _normalize_theme(raw: str | None) -> str:
